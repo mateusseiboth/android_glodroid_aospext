@@ -176,7 +176,8 @@ LOCAL_SHARED_LIBRARIES += libLLVM$(LLVM_VERSION_MAJOR)
 endif
 
 ifeq ($(BOARD_MESA3D_GALLIUM_VA),enabled)
-LIBVA_DIR := hardware/intel/common/libva
+# AOSP ships libva in external/libva; older trees had it in hardware/intel/common/libva.
+LIBVA_DIR := $(or $(BOARD_LIBVA_DIR),hardware/intel/common/libva)
 LIBVA_VERSION_MAJOR := $(shell sed -n -e 's/va_api_major_version *= *//p' $(LIBVA_DIR)/meson.build)
 LIBVA_VERSION_MINOR := $(shell sed -n -e 's/va_api_minor_version *= *//p' $(LIBVA_DIR)/meson.build)
 LOCAL_SHARED_LIBRARIES += libva libva-android
