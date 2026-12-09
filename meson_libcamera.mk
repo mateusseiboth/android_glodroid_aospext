@@ -13,8 +13,11 @@ include $(LOCAL_PATH)/aospext_cleanup.mk
 AOSPEXT_PROJECT_NAME := LIBCAMERA
 AOSPEXT_BUILD_SYSTEM := meson
 
-LOCAL_SHARED_LIBRARIES := libc libexif libjpeg libdl libudev libevent libcrypto
-AOSPEXT_GEN_PKGCONFIGS := libexif libjpeg dl libudev libevent_pthreads libcrypto
+# A board may give its own libraries (BOARD_LIBCAMERA_SHARED_LIBRARIES, BOARD_LIBCAMERA_STATIC_LIBRARIES) and the
+# pkg-config names meson looks for (BOARD_LIBCAMERA_PKGCONFIGS): the Android HAL needs more, libudev may not exist.
+LOCAL_SHARED_LIBRARIES := $(or $(BOARD_LIBCAMERA_SHARED_LIBRARIES),libc libexif libjpeg libdl libudev libevent libcrypto)
+LOCAL_STATIC_LIBRARIES := $(BOARD_LIBCAMERA_STATIC_LIBRARIES)
+AOSPEXT_GEN_PKGCONFIGS := $(or $(BOARD_LIBCAMERA_PKGCONFIGS),libexif libjpeg dl libudev libevent_pthreads libcrypto)
 
 MESON_BUILD_ARGUMENTS := \
     -Dwerror=false                                                           \
@@ -27,11 +30,15 @@ MESON_BUILD_ARGUMENTS := \
     $(BOARD_LIBCAMERA_EXTRA_MESON_ARGS)
 
 # Format: TYPE:REL_PATH_TO_INSTALL_ARTIFACT:VENDOR_SUBDIR:MODULE_NAME:SYMLINK_SUFFIX
-# TYPE one of: lib, bin, etc
-AOSPEXT_GEN_TARGETS := \
+# TYPE one of: lib, bin, etc, libetc (a library installed as is, not stripped: a signed IPA module)
+# BOARD_LIBCAMERA_TARGETS replaces the default list, e.g. to add the soname symlinks (libcamera.so.0.8).
+LIBCAMERA_DEFAULT_TARGETS := \
     lib:libcamera.so::libcamera:              \
     lib:libcamera-base.so::libcamera-base:    \
     bin:cam::libcamera-cam:                   \
+
+AOSPEXT_GEN_TARGETS := \
+    $(or $(BOARD_LIBCAMERA_TARGETS),$(LIBCAMERA_DEFAULT_TARGETS)) \
     $(BOARD_LIBCAMERA_EXTRA_TARGETS)
 
 AOSPEXT_EXPORT_INSTALLED_INCLUDE_DIRS := vendor/include/libcamera
