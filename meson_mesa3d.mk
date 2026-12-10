@@ -135,6 +135,13 @@ LOCAL_SHARED_LIBRARIES += libvulkan
 AOSPEXT_GEN_PKGCONFIGS += vulkan
 endif
 
+# NVK's compiler (NAK) and image layout library (NIL) are Rust static libraries, and the Rust standard
+# library in them calls libunwind (_Unwind_Resume and the rest). No platform library exports it and the
+# toolchain wrapper drops -lunwind, so it is linked in statically (its symbols stay hidden).
+ifneq ($(filter nouveau,$(BOARD_MESA3D_VULKAN_DRIVERS)),)
+LOCAL_STATIC_LIBRARIES += libunwind
+endif
+
 ifneq ($(filter i915,$(BOARD_MESA3D_GALLIUM_DRIVERS)),)
 LOCAL_SHARED_LIBRARIES += libdrm_intel
 AOSPEXT_GEN_PKGCONFIGS += libdrm_intel:$(LIBDRM_VERSION)

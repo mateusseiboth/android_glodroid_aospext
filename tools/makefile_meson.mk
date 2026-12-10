@@ -13,6 +13,12 @@ $(CONFIGURE_TARGET): $(PATCH_TARGET)
 	@echo "[constants]" > $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@echo "base_dir='$(OUT_BASE_DIR)'" >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@echo "llvm_dir='$(LLVM_DIR)'" >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
+	@# rust.bindgen() runs libclang itself, not through the wrapper: it gets the wrapper's AOSP target and its
+	@# -nostdlibinc, -isystem (bionic), -I and -D flags, so the bindings match the Android build.
+	@echo "bindgen_args=[$$(tr ' ' '\n' < $(OUT_BASE_DIR)/toolchain_wrapper/sharedlib.cflags | \
+		awk '!NF { next } prev == "-target" { printf "%s\047--target=%s\047", sep, $$0; sep = "," } \
+		/^-(I|isystem|D)./ || $$0 == "-nostdlibinc" { printf "%s\047%s\047", sep, $$0; sep = "," } \
+		{ prev = $$0 }')]" >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@cat $(OUT_BASE_DIR)/gen/meson_aosp_cross >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@(cd $(OUT_SRC_DIR) && meson setup $(OUT_BUILD_DIR) --cross-file $(OUT_BASE_DIR)/gen/meson_aosp_cross.out $(MESON_DEFS)) &> $@.tmp || (cat $@.tmp && exit 1)
 	@mv $@.tmp $@ -f
