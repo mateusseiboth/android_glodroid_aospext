@@ -64,7 +64,6 @@ MESON_BUILD_ARGUMENTS := \
     -Dvulkan-drivers=$(subst $(space),$(comma),$(subst radeon,amd,$(BOARD_MESA3D_VULKAN_DRIVERS)))   \
     -Dgbm=enabled                                                                \
     -Degl=$(if $(BOARD_MESA3D_GALLIUM_DRIVERS),enabled,disabled)                 \
-    -Dllvm=$(if $(MESON_GEN_LLVM_STUB),enabled,disabled)                         \
     -Dcpp_rtti=false                                                             \
     -Dlmsensors=disabled                                                         \
     -Dandroid-libbacktrace=disabled                                              \
@@ -176,6 +175,11 @@ LOCAL_HEADER_LIBRARIES += DirectX-Headers
 LOCAL_STATIC_LIBRARIES += DirectX-Guids
 AOSPEXT_GEN_PKGCONFIGS += DirectX-Headers
 endif
+
+# -Dllvm is decided here, after every driver above had its say: MESON_BUILD_ARGUMENTS is a simple
+# variable, so an option written in it above would see MESON_GEN_LLVM_STUB still empty (llvmpipe failed
+# with "LLVMPipe Gallium driver requires LLVM", #358).
+MESON_BUILD_ARGUMENTS += -Dllvm=$(if $(MESON_GEN_LLVM_STUB),enabled,disabled)
 
 ifneq ($(MESON_GEN_LLVM_STUB),)
 ifneq ($(BOARD_MESA3D_LLVM_STATIC_LIBRARY),)
