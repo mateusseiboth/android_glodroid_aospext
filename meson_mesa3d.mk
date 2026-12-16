@@ -178,8 +178,21 @@ AOSPEXT_GEN_PKGCONFIGS += DirectX-Headers
 endif
 
 ifneq ($(MESON_GEN_LLVM_STUB),)
+ifneq ($(BOARD_MESA3D_LLVM_STATIC_LIBRARY),)
+# LLVM from a static library of the tree, for a tree without external/llvm-project: AOSP's SwiftShader
+# builds LLVM for the device as libLLVM16_swiftshader, which external/mesa3d may use. The linker takes
+# only the objects Mesa calls (llvmpipe, gallivm), into libgallium_dri.so; its headers come with it.
+$(if $(BOARD_MESA3D_LLVM_VERSION),,$(error BOARD_MESA3D_LLVM_VERSION must give the version of $(BOARD_MESA3D_LLVM_STATIC_LIBRARY), e.g. 16.0.0))
+MESON_LLVM_VERSION := $(BOARD_MESA3D_LLVM_VERSION)
+LOCAL_STATIC_LIBRARIES += $(BOARD_MESA3D_LLVM_STATIC_LIBRARY)
+else
 MESON_LLVM_VERSION := $(LLVM_VERSION_MAJOR).$(LLVM_VERSION_MINOR).$(LLVM_VERSION_PATCH)
 LOCAL_SHARED_LIBRARIES += libLLVM$(LLVM_VERSION_MAJOR)
+endif
+# Meson finds no llvm-config (the cross file points it to /dev/null), so Mesa's dependency('llvm') falls
+# back to a subproject that makefile_meson.mk writes with this version (flags and libraries come from the
+# modules above, through the toolchain wrapper).
+AOSPEXT_MESON_LLVM_STUB_VERSION := $(MESON_LLVM_VERSION)
 endif
 
 ifeq ($(BOARD_MESA3D_GALLIUM_VA),enabled)

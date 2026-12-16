@@ -47,6 +47,7 @@ else
 $(AOSPEXT_INTERNAL_BUILD_TARGET): MESON_RUST_TARGET  := $(subst arm64,aarch64,$(TARGET_$(AOSPEXT_ARCH_PREFIX)ARCH))-linux-android
 endif
 
+$(AOSPEXT_INTERNAL_BUILD_TARGET): AOSPEXT_MESON_LLVM_STUB_VERSION := $(AOSPEXT_MESON_LLVM_STUB_VERSION)
 $(AOSPEXT_INTERNAL_BUILD_TARGET): MESON_BUILD_ARGUMENTS:=--prefix /vendor --libdir lib$(LIBDIR_SUFFIX) --datadir etc/shared --libexecdir bin \
                                                          --sbindir bin --localstatedir=/mnt/var --buildtype=$(or $(AOSPEXT_MESON_BUILDTYPE),release) $(MESON_BUILD_ARGUMENTS)
 
@@ -107,6 +108,7 @@ $(AOSPEXT_INTERNAL_BUILD_TARGET): $(AOSP_FLAGS_DIR_OUT)/.sharedlib.timestamp
 # For meson build system
 	sed -i \
 		-e 's#\[PLACE_FOR_MESON_DEFS\]#$(MESON_BUILD_ARGUMENTS)#g' \
+		-e 's#\[PLACE_FOR_MESON_LLVM_STUB_VERSION\]#$(AOSPEXT_MESON_LLVM_STUB_VERSION)#g' \
 		$(AOSPEXT_ABS_OUT_DIR)/project_specific.mk
 	# Prepare meson cross-compilation configuration file
 	cp $(MY_ABS_PATH)/tools/meson_aosp_cross.cfg $(_TMP_GEN_DIR)/meson_aosp_cross

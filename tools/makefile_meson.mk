@@ -1,5 +1,6 @@
 #!/usr/bin/make
 MESON_DEFS:=[PLACE_FOR_MESON_DEFS]
+MESON_LLVM_STUB_VERSION:=[PLACE_FOR_MESON_LLVM_STUB_VERSION]
 
 CONFIGURE_TARGET:=./logs/3.configure.log
 BUILD_TARGET:=./logs/4.build.log
@@ -20,6 +21,15 @@ $(CONFIGURE_TARGET): $(PATCH_TARGET)
 		/^-(I|isystem|D)./ || $$0 == "-nostdlibinc" { printf "%s\047%s\047", sep, $$0; sep = "," } \
 		{ prev = $$0 }')]" >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@cat $(OUT_BASE_DIR)/gen/meson_aosp_cross >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
+ifneq ($(MESON_LLVM_STUB_VERSION),)
+	@# Mesa's dependency('llvm') falls back to this subproject (llvm-config is /dev/null in the cross file); the
+	@# LLVM headers and library come through the toolchain wrapper. It gets the mtime of the copied meson.build,
+	@# so writing it again after each copy does not make ninja regenerate the build.
+	@mkdir -p $(OUT_SRC_DIR)/subprojects/llvm
+	@printf "project('llvm', 'cpp', version : '%s')\ndep_llvm = declare_dependency()\nhas_rtti = false\n" \
+		'$(MESON_LLVM_STUB_VERSION)' > $(OUT_SRC_DIR)/subprojects/llvm/meson.build
+	@touch -r $(OUT_SRC_DIR)/meson.build $(OUT_SRC_DIR)/subprojects/llvm/meson.build
+endif
 	@# An existing build directory keeps the options it was set up with unless meson reconfigures it: a
 	@# changed BOARD_*_MESON_ARGS or driver list was ignored ("Directory already configured").
 	@(cd $(OUT_SRC_DIR) && meson setup $$([ -f $(OUT_BUILD_DIR)/meson-private/coredata.dat ] && echo --reconfigure) $(OUT_BUILD_DIR) --cross-file $(OUT_BASE_DIR)/gen/meson_aosp_cross.out $(MESON_DEFS)) &> $@.tmp || (cat $@.tmp && exit 1)
