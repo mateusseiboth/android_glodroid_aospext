@@ -20,7 +20,9 @@ $(CONFIGURE_TARGET): $(PATCH_TARGET)
 		/^-(I|isystem|D)./ || $$0 == "-nostdlibinc" { printf "%s\047%s\047", sep, $$0; sep = "," } \
 		{ prev = $$0 }')]" >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
 	@cat $(OUT_BASE_DIR)/gen/meson_aosp_cross >> $(OUT_BASE_DIR)/gen/meson_aosp_cross.out
-	@(cd $(OUT_SRC_DIR) && meson setup $(OUT_BUILD_DIR) --cross-file $(OUT_BASE_DIR)/gen/meson_aosp_cross.out $(MESON_DEFS)) &> $@.tmp || (cat $@.tmp && exit 1)
+	@# An existing build directory keeps the options it was set up with unless meson reconfigures it: a
+	@# changed BOARD_*_MESON_ARGS or driver list was ignored ("Directory already configured").
+	@(cd $(OUT_SRC_DIR) && meson setup $$([ -f $(OUT_BUILD_DIR)/meson-private/coredata.dat ] && echo --reconfigure) $(OUT_BUILD_DIR) --cross-file $(OUT_BASE_DIR)/gen/meson_aosp_cross.out $(MESON_DEFS)) &> $@.tmp || (cat $@.tmp && exit 1)
 	@mv $@.tmp $@ -f
 
 build: ## Build the project
