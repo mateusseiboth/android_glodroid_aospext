@@ -176,7 +176,12 @@ define m-c-flags
   $(PRIVATE_CFLAGS_NO_OVERRIDE)
 endef
 
+# -DANDROID_STRICT: the build system adds it to every module outside external/ (build/soong/cc/compiler.go,
+# build/make/core/binary.mk), and this dummy module is one. Mesa reads the same macro as its own android-strict
+# option, so the flag made RADV and hasvk report Vulkan 1.1 and hide extensions even with -Dandroid-strict=false.
+# The project's own options decide it.
 TMP_AOSPEXT_FILTER_OUT_CFLAGS := \
+    -DANDROID_STRICT \
     -fno-rtti \
     -ftrivial-auto-var-init=zero \
     -enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang \
