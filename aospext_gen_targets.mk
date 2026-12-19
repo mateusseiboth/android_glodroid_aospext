@@ -34,12 +34,17 @@ __TMP_DIR_bin := $(__TMP_BASE_DIR)/bin
 __TMP_DIR_lib := $(__TMP_BASE_DIR)/lib$(if $(TARGET_IS_64_BIT),$(if $(filter 64 first,$(LOCAL_MULTILIB)),64))
 __TMP_DIR_libetc := $(__TMP_BASE_DIR)/lib$(if $(TARGET_IS_64_BIT),$(if $(filter 64 first,$(LOCAL_MULTILIB)),64))
 __TMP_DIR_etc := $(__TMP_BASE_DIR)/etc
+# Where a libetc module is installed: the partition's own out directory, as the build system places a vendor or
+# system module. The vendor partition can be a folder of system (TARGET_COPY_OUT_VENDOR := system/vendor):
+# $(PRODUCT_OUT)/vendor was outside the image there, and the signed IPA modules never reached it.
+__TMP_OUT_BASE := $(if $(filter true,$(AOSPEXT_VENDOR_MODULE)),$(TARGET_OUT_VENDOR),$(TARGET_OUT))
+__TMP_LIBDIR := lib$(if $(TARGET_IS_64_BIT),$(if $(filter 64 first,$(LOCAL_MULTILIB)),64))
 
 define unwrap_target
 __TYPE := $(word 1,$1)
 __PATHNAME = $(word 2,$1)
 __SUBDIR := $(word 3,$1)
-__PATH_OVERRIDE := $(if $(filter libetc,$(word 1,$1)),$(PRODUCT_OUT)/$(__TMP_DIR_libetc))
+__PATH_OVERRIDE := $(if $(filter libetc,$(word 1,$1)),$(__TMP_OUT_BASE)/$(__TMP_LIBDIR))
 __MODULE := $(word 4,$1)
 __SYMLINK_SUFFIX := $(word 5,$1)
 __SKIP := $(if $(filter lib first,$(__TMP_MULTILIB) $(word 1,$1)),,true)
