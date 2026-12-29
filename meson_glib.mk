@@ -16,7 +16,9 @@ AOSPEXT_BUILD_SYSTEM := meson
 LOCAL_SHARED_LIBRARIES := libc libpcre2 libffi libz
 AOSPEXT_GEN_PKGCONFIGS := libpcre2-8:10.32 libffi:3.0.0 zlib
 
+# BOARD_GLIB_MESON_ARGS: the board's options, e.g. -Dtests=false.
 MESON_BUILD_ARGUMENTS := \
+    $(BOARD_GLIB_MESON_ARGS)
 
 # Format: TYPE:REL_PATH_TO_INSTALL_ARTIFACT:VENDOR_SUBDIR:MODULE_NAME:SYMLINK_SUFFIX
 # TYPE one of: lib, bin, etc
