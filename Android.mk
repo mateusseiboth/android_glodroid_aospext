@@ -15,6 +15,7 @@ include $(LOCAL_PATH)/meson_dbus.mk
 include $(LOCAL_PATH)/meson_drmhwcomposer.mk
 include $(LOCAL_PATH)/meson_ffmpegcodec2.mk
 include $(LOCAL_PATH)/meson_glib.mk
+include $(LOCAL_PATH)/meson_ksmbdtools.mk
 include $(LOCAL_PATH)/meson_libcamera.mk
 include $(LOCAL_PATH)/meson_libgudev.mk
 include $(LOCAL_PATH)/meson_libqmi.mk
